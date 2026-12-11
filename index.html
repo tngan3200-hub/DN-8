@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giải Mã Khu Vườn – Toán Lớp 4</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Nunito & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti for Completion Animation -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        body {
+            font-family: 'Nunito', 'Inter', sans-serif;
+            background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 50%, #fefce8 100%);
+            min-height: 100vh;
+        }
+        .custom-shadow {
+            box-shadow: 0 12px 28px -8px rgba(6, 78, 59, 0.12), 0 4px 12px -4px rgba(6, 78, 59, 0.06);
+        }
+        /* Kiểu hiển thị phân số thẳng đứng chuẩn SGK Toán Tiểu học Việt Nam */
+        .frac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            line-height: 1.05;
+            margin: 0 3px;
+            font-weight: 800;
+        }
+        .frac > .num {
+            padding: 0 4px;
+            display: block;
+            text-align: center;
+        }
+        .frac > .bar {
+            width: 100%;
+            min-width: 1.2em;
+            border-top: 2px solid currentColor;
+            margin: 2px 0;
+            display: block;
+        }
+        .frac > .den {
+            padding: 0 4px;
+            display: block;
+            text-align: center;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f0fdf4;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #86efac;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4ade80;
+        }
+    </style>
+</head>
+<body class="text-slate-800 flex flex-col min-h-screen">
+
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-emerald-600 via-green-600 to-amber-500 text-white shadow-lg py-4 px-6 mb-6">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-white text-emerald-600 p-3 rounded-2xl shadow-md text-2xl font-black select-none">
+                    🌻
+                </div>
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-black tracking-wide drop-shadow">
+                        GIẢI MÃ KHU VƯỜN
+                    </h1>
+                    <p class="text-emerald-50 text-sm md:text-base font-medium">
+                        Quan sát khu vườn của bác Tân, lắng nghe dữ kiện và giải mã diện tích trồng hoa!
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <div class="flex items-center gap-2.5 bg-white/15 backdrop-blur-md px-4 py-2 rounded-xl border border-white/25">
+                    <span class="text-amber-200 font-bold text-base md:text-lg">🏆 Tiến độ:</span>
+                    <span id="progress-text" class="font-black text-base md:text-lg">0 / 3 Nhiệm vụ</span>
+                </div>
+                <button id="btn-reset-all" title="Làm lại từ đầu" class="bg-rose-500 hover:bg-rose-600 active:scale-95 text-white font-bold px-3.5 py-2.5 rounded-xl text-sm transition flex items-center gap-1.5 shadow cursor-pointer">
+                    <span>🔄</span> Làm lại
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 w-full flex-grow grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
+        
+        <!-- Left Column: Video & Controls (7 Cols) -->
+        <section class="lg:col-span-7 flex flex-col gap-4">
+            <div class="bg-white rounded-3xl p-5 custom-shadow border border-emerald-100 flex flex-col h-full">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <h2 class="text-lg font-bold text-emerald-950 flex items-center gap-2">
+                        <span>🎬</span> Băng Hình Khu Vườn Bác Tân
+                    </h2>
+                    <div class="flex items-center gap-2">
+                        <span id="video-clock" class="px-3 py-1 bg-emerald-50 text-emerald-800 rounded-full text-xs font-extrabold font-mono border border-emerald-200">
+                            ⏱️ 00:00 / 00:00
+                        </span>
+                        <span id="video-status-badge" class="px-3 py-1 bg-amber-100 text-amber-800 rounded-full text-xs font-bold tracking-wider uppercase">
+                            Chờ bấm bắt đầu
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Video Container -->
+                <div class="relative w-full aspect-video bg-slate-900 rounded-2xl overflow-hidden shadow-inner flex items-center justify-center">
+                    <video id="garden-video" class="w-full h-full object-cover" playsinline controlslist="nodownload nofullscreen noremoteplayback" disablepictureinpicture>
+                        <source src="video_giai_ma_khu_vuon.mp4" type="video/mp4">
+                        Trình duyệt của bạn không hỗ trợ thẻ video. Vui lòng sử dụng Chrome hoặc Edge.
+                    </video>
+
+                    <!-- Hidden File Input for custom local video -->
+                    <input type="file" id="local-video-input" accept="video/*" class="hidden">
+
+                    <!-- Fallback / Error message overlay if video missing -->
+                    <div id="video-error-overlay" class="absolute inset-0 bg-slate-900/95 text-white flex flex-col items-center justify-center p-6 text-center hidden">
+                        <span class="text-4xl mb-2">🌿</span>
+                        <h3 class="font-bold text-lg mb-1">Chưa tìm thấy tệp video mặc định</h3>
+                        <p class="text-sm text-slate-300 max-w-md mb-4 leading-relaxed">
+                            Chưa tìm thấy tệp <code class="bg-slate-800 px-2 py-0.5 rounded text-amber-300">video_giai_ma_khu_vuon.mp4</code>. Thầy/cô và các em có thể chọn video từ máy hoặc bấm mở mốc câu hỏi bên dưới!
+                        </p>
+                        <div class="flex flex-wrap items-center justify-center gap-3">
+                            <button id="btn-choose-video-overlay" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-extrabold px-5 py-2.5 rounded-xl text-sm shadow-lg transition cursor-pointer flex items-center gap-1.5">
+                                <span>📂</span> Chọn video từ máy
+                            </button>
+                            <button id="btn-fallback-unlock" class="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 active:scale-95 text-white font-extrabold px-5 py-2.5 rounded-xl text-sm shadow-lg transition cursor-pointer">
+                                🔓 Mở mốc tiếp theo
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Custom Play Shield overlay before start -->
+                    <div id="video-start-overlay" class="absolute inset-0 bg-emerald-950/70 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center transition-opacity duration-300">
+                        <div class="w-20 h-20 bg-gradient-to-tr from-emerald-500 to-amber-400 rounded-full flex items-center justify-center text-white text-3xl shadow-xl mb-4 animate-bounce">
+                            ▶
+                        </div>
+                        <h3 class="text-white text-xl font-black mb-2">Sẵn sàng khám phá Giải Mã Khu Vườn?</h3>
+                        <p class="text-emerald-100 text-sm max-w-md mb-5">
+                            Bấm nút bên dưới để phát video. Hệ thống sẽ tự động dừng tại đúng các điểm dừng để em giúp bác Tân giải toán!
+                        </p>
+                        <button id="btn-start-video" class="bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700 text-white font-black px-8 py-3.5 rounded-2xl shadow-lg transform transition hover:scale-105 active:scale-95 flex items-center gap-2 text-lg cursor-pointer">
+                            <span>🌱</span> BẮT ĐẦU GIẢI MÃ
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Video Action Buttons -->
+                <div class="flex flex-wrap items-center justify-between gap-3 mt-4 pt-4 border-t border-emerald-50">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="btn-replay-video" class="bg-emerald-50 hover:bg-emerald-100 active:scale-95 text-emerald-800 font-bold px-4 py-2.5 rounded-xl transition flex items-center gap-2 text-sm cursor-pointer border border-emerald-200/70">
+                            <span>🔄</span> XEM LẠI TỪ ĐẦU
+                        </button>
+                        <button id="btn-choose-video-bar" class="bg-amber-50 hover:bg-amber-100 active:scale-95 text-amber-800 font-bold px-3.5 py-2.5 rounded-xl transition flex items-center gap-1.5 text-sm cursor-pointer border border-amber-200/70">
+                            <span>📂</span> Chọn video từ máy
+                        </button>
+                        <button id="btn-clear-video" class="hidden bg-rose-50 hover:bg-rose-100 active:scale-95 text-rose-700 font-bold px-3.5 py-2.5 rounded-xl transition flex items-center gap-1.5 text-sm cursor-pointer border border-rose-200/70">
+                            <span>✖</span> Bỏ chọn video
+                        </button>
+                    </div>
+                    <div class="text-xs text-slate-600 font-semibold flex items-center gap-1.5">
+                        <span>📌</span> Điểm dừng: <strong class="text-emerald-700">00:19</strong> • <strong class="text-emerald-700">00:22</strong> • <strong class="text-emerald-700">00:32</strong>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Column: Garden Notebook & Questions (5 Cols) -->
+        <section class="lg:col-span-5 flex flex-col">
+            <div class="bg-white rounded-3xl p-5 custom-shadow border border-emerald-100 flex flex-col h-full relative overflow-hidden">
+                <div class="absolute -right-8 -top-8 w-28 h-28 bg-emerald-100/70 rounded-full pointer-events-none"></div>
+                
+                <div class="flex items-center justify-between mb-4 border-b border-emerald-50 pb-3 relative z-10">
+                    <h2 class="text-lg font-black text-emerald-900 flex items-center gap-2">
+                        <span>📓</span> SỔ TAY GIẢI MÃ KHU VƯỜN
+                    </h2>
+                    <span id="current-quest-badge" class="px-3 py-1 bg-amber-100 text-amber-800 rounded-full text-xs font-black">
+                        Chờ mốc 00:19
+                    </span>
+                </div>
+
+                <!-- Quest Navigation Tabs (3 Quests) -->
+                <div class="grid grid-cols-3 gap-2 mb-5 bg-emerald-50/60 p-1.5 rounded-2xl border border-emerald-200/70 relative z-10" id="quest-tabs">
+                    <!-- Tabs populated cleanly on state transitions -->
+                </div>
+
+                <!-- Active Question Container -->
+                <div id="question-container" class="flex-grow flex flex-col justify-between relative z-10">
+                    <!-- Question card rendered once per state change -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Completion Modal -->
+    <div id="completion-modal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl max-w-xl w-full p-8 custom-shadow text-center relative overflow-hidden border-4 border-emerald-400">
+            <div class="absolute -top-10 -left-10 w-32 h-32 bg-emerald-200/50 rounded-full blur-xl"></div>
+            <div class="absolute -bottom-10 -right-10 w-32 h-32 bg-amber-200/50 rounded-full blur-xl"></div>
+            
+            <div class="relative z-10">
+                <div class="inline-flex items-center justify-center w-24 h-24 bg-gradient-to-tr from-emerald-400 to-amber-300 rounded-full text-5xl shadow-lg mb-6 animate-bounce">
+                    🏅
+                </div>
+                
+                <h2 class="text-2xl md:text-3xl font-black text-emerald-950 uppercase tracking-wide mb-3">
+                    CHÚC MỪNG EM ĐÃ GIẢI MÃ THÀNH CÔNG
+                </h2>
+                
+                <p class="text-slate-600 font-medium text-base mb-8 leading-relaxed">
+                    “Chúc mừng em đã hoàn thành xuất sắc thử thách <b>Giải Mã Khu Vườn</b>! Em đã tóm tắt chính xác dữ kiện và giúp bác Tân tính đúng diện tích trồng hoa là <span class="frac text-emerald-700"><span class="num">1</span><span class="bar"></span><span class="den">4</span></span> diện tích khu vườn!”
+                </p>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                    <button id="btn-modal-replay" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-3.5 rounded-2xl shadow-lg transition flex items-center justify-center gap-2 cursor-pointer">
+                        <span>🔄</span> Xem Lại Video
+                    </button>
+                    <button id="btn-modal-close" class="w-full sm:w-auto bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-6 py-3.5 rounded-2xl transition cursor-pointer">
+                        Đóng Hộp Thoại
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirm Reset Modal -->
+    <div id="reset-confirm-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 custom-shadow text-center border border-slate-100">
+            <div class="text-4xl mb-3">🔄</div>
+            <h3 class="font-black text-xl text-slate-800 mb-2">Làm lại từ đầu?</h3>
+            <p class="text-slate-600 text-sm mb-6">Mọi câu trả lời và tiến độ hiện tại sẽ bị xóa sạch để em bắt đầu lại từ đầu. Em có chắc chắn không?</p>
+            <div class="flex gap-3">
+                <button id="btn-cancel-reset" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 rounded-xl transition cursor-pointer">
+                    Hủy
+                </button>
+                <button id="btn-confirm-reset" class="flex-1 bg-rose-500 hover:bg-rose-600 text-white font-bold py-3 rounded-xl transition shadow cursor-pointer">
+                    Đồng ý làm lại
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Alert Modal -->
+    <div id="message-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 custom-shadow text-center border border-slate-100">
+            <div id="msg-icon" class="text-4xl mb-3">💬</div>
+            <h3 id="msg-title" class="font-black text-xl text-slate-800 mb-2">Thông báo</h3>
+            <p id="msg-content" class="text-slate-600 text-sm mb-6"></p>
+            <button id="msg-btn-ok" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl transition shadow cursor-pointer">
+                Đã hiểu
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Hàm tạo phân số thẳng đứng chuẩn SGK Toán Tiểu học
+        function renderFrac(num, den) {
+            return `<span class="frac"><span class="num">${num}</span><span class="bar"></span><span class="den">${den}</span></span>`;
+        }
+
+        // Chuẩn hóa chuỗi nhập vào của học sinh để kiểm tra chính xác
+        function normalizeText(str) {
+            return str
+                .toLowerCase()
+                .replace(/\s+/g, ' ')
+                .replace(/phần/g, '/')
+                .trim();
+        }
+
+        // Dữ liệu 3 câu hỏi tương tác theo đúng 3 điểm dừng: 00:19 (19s), 00:22 (22s), 00:32 (32s)
+        const questionsData = [
+            {
+                id: 1,
+                timestamp: 19, // 00:19
+                title: "Câu 1",
+                questionHTML: "Bài toán cho biết những gì?",
+                successExplanationHTML: `
+                    🎉 <b>Chính xác!</b> Đáp án chuẩn của bài toán là:<br>
+                    <div class="mt-1.5 font-semibold text-emerald-950">
+                        Diện tích trồng hoa và rau là ${renderFrac(7, 12)}, diện tích trồng rau là ${renderFrac(1, 3)}.
+                    </div>
+                `,
+                validate: (rawAns) => {
+                    const text = normalizeText(rawAns);
+                    const compact = text.replace(/\s+/g, '');
+
+                    // Kiểm tra phân số 7/12 và 1/3
+                    const has7_12 = /(^|[^0-9])7\/12([^0-9]|$)/.test(compact);
+                    const has1_3 = /(^|[^0-9])1\/3([^0-9]|$)/.test(compact);
+
+                    // Kiểm tra ngữ cảnh: "hoa và rau" (hoặc "rau và hoa") và "trồng rau" / "rau"
+                    const hasFlowerAndVeg = (text.includes('hoa') && text.includes('rau'));
+                    const hasVegOnly = /trồng rau|diện tích rau|phần rau|rau là|rau:/.test(text);
+
+                    if (has7_12 && has1_3 && hasFlowerAndVeg && hasVegOnly) {
+                        return { valid: true };
+                    }
+
+                    return {
+                        valid: false,
+                        reasonHTML: "⚠️ <b>Chưa chính xác!</b> Em hãy xem lại đoạn video trước mốc <b>00:19</b> để nghe và quan sát đầy đủ cả hai phần diện tích mà bài toán đã cho nhé (diện tích trồng hoa và rau, và diện tích trồng rau)!"
+                    };
+                }
+            },
+            {
+                id: 2,
+                timestamp: 22, // 00:22
+                title: "Câu 2",
+                questionHTML: "Bài toán hỏi gì?",
+                successExplanationHTML: `
+                    🎉 <b>Chính xác!</b> Bài toán hỏi: <b>Hỏi diện tích trồng hoa là bao nhiêu?</b>
+                `,
+                validate: (rawAns) => {
+                    const text = normalizeText(rawAns);
+
+                    const mentionsFlower = text.includes('trồng hoa') || text.includes('diện tích hoa') || text.includes('hoa');
+                    const mentionsQuestionIntent = text.includes('hỏi') || text.includes('tìm') || text.includes('tính') || text.includes('bao nhiêu') || text.includes('mấy phần');
+                    const wrongTarget = (text.includes('trồng rau') && !text.includes('trồng hoa')) || text.includes('hoa và rau') || text.includes('rau và hoa');
+
+                    if (mentionsFlower && mentionsQuestionIntent && !wrongTarget) {
+                        return { valid: true };
+                    }
+
+                    return {
+                        valid: false,
+                        reasonHTML: "⚠️ <b>Chưa chính xác!</b> Em hãy xem lại đoạn video tại mốc <b>00:22</b> để xác định đúng câu hỏi của bài toán nhé!"
+                    };
+                }
+            },
+            {
+                id: 3,
+                timestamp: 32, // 00:32
+                title: "Câu 3",
+                questionHTML: "Em hãy giúp bác Tân tính số diện tích trồng hoa.",
+                successExplanationHTML: `
+                    🎉 <b>Chính xác!</b> Em đã giúp bác Tân tính đúng diện tích trồng hoa:<br>
+                    <div class="mt-2 px-3 py-2 bg-white/90 rounded-xl border border-emerald-200 inline-flex items-center flex-wrap gap-1.5 font-extrabold text-emerald-950 text-base">
+                        ${renderFrac(7, 12)} <span>−</span> ${renderFrac(1, 3)}
+                        <span>=</span>
+                        <span class="text-emerald-700">${renderFrac(1, 4)}</span>
+                        <span class="font-bold text-slate-600 text-xs ml-1">(diện tích khu vườn)</span>
+                    </div>
+                `,
+                validate: (rawAns) => {
+                    // Chuẩn hóa dấu trừ và khoảng trắng
+                    const normalized = rawAns
+                        .toLowerCase()
+                        .replace(/[–—−]/g, '-')
+                        .replace(/phần/g, '/')
+                        .replace(/\s+/g, '');
+
+                    // Chỉ đúng khi có đầy đủ phép tính 7/12 - 1/3 và kết quả rút gọn = 1/4
+                    const hasOperation = /7\/12-1\/3/.test(normalized);
+                    const hasFinalResult = /=1\/4([^0-9]|$)/.test(normalized);
+
+                    if (hasOperation && hasFinalResult) {
+                        return { valid: true };
+                    }
+
+                    return {
+                        valid: false,
+                        reasonHTML: `⚠️ <b>Chưa chính xác!</b> Em hãy xem lại dữ kiện ở Câu 1 (diện tích trồng hoa và rau là ${renderFrac(7, 12)}, diện tích trồng rau là ${renderFrac(1, 3)}), kiểm tra lại phép trừ hai phân số khác mẫu số và nhớ rút gọn kết quả về phân số tối giản nhé!`
+                    };
+                }
+            }
+        ];
+
+        const STORAGE_KEY = 'giai_ma_khu_vuon_v2';
+
+        // Trạng thái lưu trữ bền vững
+        let appState = {
+            started: false,
+            activeQuestionIndex: null,
+            revealedQuests: {},
+            answers: {},
+            completedQuests: {}
+        };
+
+        // Cờ chống lặp sự kiện trong phiên chạy
+        let triggeredStops = {};
+        let isWaitingForAnswer = false;
+        let lastRenderedIndex = undefined;
+        let customVideoObjectURL = null;
+
+        // DOM Elements
+        const videoEl = document.getElementById('garden-video');
+        const localVideoInput = document.getElementById('local-video-input');
+        const videoClockEl = document.getElementById('video-clock');
+        const startOverlay = document.getElementById('video-start-overlay');
+        const errorOverlay = document.getElementById('video-error-overlay');
+        const btnChooseVideoOverlay = document.getElementById('btn-choose-video-overlay');
+        const btnChooseVideoBar = document.getElementById('btn-choose-video-bar');
+        const btnClearVideo = document.getElementById('btn-clear-video');
+        const btnFallbackUnlock = document.getElementById('btn-fallback-unlock');
+        const btnStartVideo = document.getElementById('btn-start-video');
+        const btnReplayVideo = document.getElementById('btn-replay-video');
+        const btnResetAll = document.getElementById('btn-reset-all');
+        const videoStatusBadge = document.getElementById('video-status-badge');
+        const progressText = document.getElementById('progress-text');
+        const questTabsEl = document.getElementById('quest-tabs');
+        const questionContainer = document.getElementById('question-container');
+        const completionModal = document.getElementById('completion-modal');
+        const btnModalReplay = document.getElementById('btn-modal-replay');
+        const btnModalClose = document.getElementById('btn-modal-close');
+
+        const resetConfirmModal = document.getElementById('reset-confirm-modal');
+        const btnCancelReset = document.getElementById('btn-cancel-reset');
+        const btnConfirmReset = document.getElementById('btn-confirm-reset');
+
+        const messageModal = document.getElementById('message-modal');
+        const msgIcon = document.getElementById('msg-icon');
+        const msgTitle = document.getElementById('msg-title');
+        const msgContent = document.getElementById('msg-content');
+        const msgBtnOk = document.getElementById('msg-btn-ok');
+
+        function showCustomAlert(title, text, icon = "💬") {
+            msgIcon.textContent = icon;
+            msgTitle.textContent = title;
+            msgContent.textContent = text;
+            messageModal.classList.remove('hidden');
+        }
+
+        msgBtnOk.addEventListener('click', () => {
+            messageModal.classList.add('hidden');
+        });
+
+        // Chọn tệp video trực tiếp từ máy tính/điện thoại
+        function triggerFilePicker() {
+            localVideoInput.value = '';
+            localVideoInput.click();
+        }
+
+        btnChooseVideoOverlay.addEventListener('click', triggerFilePicker);
+        btnChooseVideoBar.addEventListener('click', triggerFilePicker);
+
+        localVideoInput.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+
+            if (customVideoObjectURL) {
+                URL.revokeObjectURL(customVideoObjectURL);
+            }
+            customVideoObjectURL = URL.createObjectURL(file);
+
+            errorOverlay.classList.add('hidden');
+            btnClearVideo.classList.remove('hidden');
+            videoEl.src = customVideoObjectURL;
+            videoEl.load();
+
+            // Đặt lại mốc kích hoạt cho các câu chưa hoàn thành
+            triggeredStops = {};
+            Object.keys(appState.completedQuests).forEach((k) => {
+                triggeredStops[k] = true;
+            });
+            isWaitingForAnswer = false;
+            appState.started = true;
+            saveState();
+
+            startOverlay.style.display = 'none';
+            videoEl.play().then(() => {
+                videoStatusBadge.textContent = "Đang phát video...";
+                videoStatusBadge.className = "px-3 py-1 bg-emerald-100 text-emerald-800 rounded-full text-xs font-bold tracking-wider uppercase";
+            }).catch(() => {
+                videoStatusBadge.textContent = "Đã nạp video";
+            });
+        });
+
+        // Bỏ chọn video đã nạp từ máy
+        btnClearVideo.addEventListener('click', () => {
+            if (customVideoObjectURL) {
+                URL.revokeObjectURL(customVideoObjectURL);
+                customVideoObjectURL = null;
+            }
+            localVideoInput.value = '';
+            btnClearVideo.classList.add('hidden');
+            videoEl.pause();
+            videoEl.removeAttribute('src');
+            videoEl.innerHTML = '<source src="video_giai_ma_khu_vuon.mp4" type="video/mp4">';
+            videoEl.load();
+            updateClockDisplay();
+            showCustomAlert("Đã bỏ chọn video", "Đã gỡ tệp video vừa chọn. Em có thể chọn tệp khác hoặc dùng nút mở mốc câu hỏi!", "🎞️");
+        });
+
+        // Làm lại từ đầu
+        btnResetAll.addEventListener('click', () => {
+            resetConfirmModal.classList.remove('hidden');
+        });
+
+        btnCancelReset.addEventListener('click', () => {
+            resetConfirmModal.classList.add('hidden');
+        });
+
+        btnConfirmReset.addEventListener('click', () => {
+            resetConfirmModal.classList.add('hidden');
+            try {
+                localStorage.removeItem(STORAGE_KEY);
+            } catch (e) {
+                console.error("Error clearing localStorage:", e);
+            }
+            appState = {
+                started: false,
+                activeQuestionIndex: null,
+                revealedQuests: {},
+                answers: {},
+                completedQuests: {}
+            };
+            triggeredStops = {};
+            isWaitingForAnswer = false;
+            lastRenderedIndex = undefined;
+
+            videoEl.pause();
+            videoEl.currentTime = 0;
+            updateClockDisplay();
+
+            if (errorOverlay.classList.contains('hidden')) {
+                startOverlay.style.display = 'flex';
+                startOverlay.classList.remove('opacity-0', 'pointer-events-none');
+            }
+            videoStatusBadge.textContent = "Chờ bấm bắt đầu";
+            videoStatusBadge.className = "px-3 py-1 bg-amber-100 text-amber-800 rounded-full text-xs font-bold tracking-wider uppercase";
+            
+            renderQuestTabs();
+            renderActiveQuestion(true);
+            updateProgressUI();
+            showCustomAlert("Đã làm lại", "Sổ tay Giải mã khu vườn và tiến độ đã được làm mới từ đầu!", "🔄");
+        });
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    appState = { ...appState, ...parsed };
+                }
+            } catch (e) {
+                console.error("Error loading localStorage:", e);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                console.error("Error saving localStorage:", e);
+            }
+        }
+
+        function updateClockDisplay() {
+            const cur = isFinite(videoEl.currentTime) ? videoEl.currentTime : 0;
+            const dur = isFinite(videoEl.duration) ? videoEl.duration : 0;
+            videoClockEl.textContent = `⏱️ ${formatTime(cur)} / ${formatTime(dur)}`;
+        }
+
+        window.onload = function() {
+            loadState();
+            
+            // Đồng bộ khóa mốc dừng với trạng thái đã lưu
+            Object.keys(appState.completedQuests).forEach((k) => {
+                triggeredStops[k] = true;
+            });
+            if (appState.activeQuestionIndex !== null && !appState.completedQuests[appState.activeQuestionIndex]) {
+                triggeredStops[appState.activeQuestionIndex] = true;
+                isWaitingForAnswer = true;
+            }
+
+            renderQuestTabs();
+            renderActiveQuestion(true);
+            updateProgressUI();
+            updateClockDisplay();
+
+            if (appState.started) {
+                startOverlay.style.display = 'none';
+                if (isWaitingForAnswer && appState.activeQuestionIndex !== null) {
+                    const q = questionsData[appState.activeQuestionIndex];
+                    videoStatusBadge.textContent = `Dừng tại ${formatTime(q.timestamp)}`;
+                } else {
+                    videoStatusBadge.textContent = "Sẵn sàng tiếp tục";
+                    videoStatusBadge.className = "px-3 py-1 bg-emerald-100 text-emerald-800 rounded-full text-xs font-bold tracking-wider uppercase";
+                }
+            }
+
+            videoEl.addEventListener('loadedmetadata', updateClockDisplay);
+            videoEl.addEventListener('durationchange', updateClockDisplay);
+
+            videoEl.addEventListener('error', () => {
+                errorOverlay.classList.remove('hidden');
+                startOverlay.classList.add('hidden');
+                videoStatusBadge.textContent = "Chưa có video";
+                videoStatusBadge.className = "px-3 py-1 bg-rose-100 text-rose-800 rounded-full text-xs font-bold tracking-wider uppercase";
+            });
+        };
+
+        // Nút dự phòng mở mốc tiếp theo nếu chưa nạp video
+        btnFallbackUnlock.addEventListener('click', () => {
+            for (let i = 0; i < questionsData.length; i++) {
+                if (!appState.revealedQuests[i]) {
+                    appState.started = true;
+                    appState.revealedQuests[i] = true;
+                    appState.activeQuestionIndex = i;
+                    triggeredStops[i] = true;
+                    isWaitingForAnswer = true;
+                    saveState();
+                    renderQuestTabs();
+                    renderActiveQuestion(true);
+                    return;
+                }
+            }
+            showCustomAlert("Thông báo", "Tất cả các mốc câu hỏi đã được mở khóa!", "✅");
+        });
+
+        btnStartVideo.addEventListener('click', () => {
+            appState.started = true;
+            saveState();
+            startOverlay.classList.add('opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                startOverlay.style.display = 'none';
+            }, 300);
+
+            if (!videoEl.currentSrc && !customVideoObjectURL) {
+                errorOverlay.classList.remove('hidden');
+                videoStatusBadge.textContent = "Chưa có video";
+                videoStatusBadge.className = "px-3 py-1 bg-rose-100 text-rose-800 rounded-full text-xs font-bold tracking-wider uppercase";
+                return;
+            }
+
+            videoEl.play().then(() => {
+                videoStatusBadge.textContent = "Đang phát video...";
+                videoStatusBadge.className = "px-3 py-1 bg-emerald-100 text-emerald-800 rounded-full text-xs font-bold tracking-wider uppercase";
+            }).catch(err => {
+                console.log("Autoplay policy or error:", err);
+                showCustomAlert("Thông báo", "Chưa có video được nạp hoặc trình duyệt tạm dừng phát. Em hãy chọn video từ máy hoặc bấm mở mốc tiếp theo!");
+            });
+        });
+
+        btnReplayVideo.addEventListener('click', () => {
+            if (!errorOverlay.classList.contains('hidden')) {
+                showCustomAlert("Chưa có video", "Em hãy bấm nút \"Chọn video từ máy\" để nạp video trước khi xem lại nhé!", "📂");
+                return;
+            }
+
+            triggeredStops = {};
+            Object.keys(appState.completedQuests).forEach((k) => {
+                triggeredStops[k] = true;
+            });
+            isWaitingForAnswer = false;
+
+            videoEl.currentTime = 0;
+            updateClockDisplay();
+
+            if (!appState.started) {
+                appState.started = true;
+                startOverlay.style.display = 'none';
+            }
+
+            if (Object.keys(appState.completedQuests).length < questionsData.length) {
+                appState.activeQuestionIndex = null;
+            }
+            saveState();
+            renderQuestTabs();
+            renderActiveQuestion(true);
+
+            videoEl.play().catch(e => console.log(e));
+            videoStatusBadge.textContent = "Đang phát lại...";
+            videoStatusBadge.className = "px-3 py-1 bg-emerald-100 text-emerald-800 rounded-full text-xs font-bold tracking-wider uppercase";
+        });
+
+        // Giám sát mốc thời gian video chính xác tại 00:19, 00:22, 00:32
+        videoEl.addEventListener('timeupdate', () => {
+            updateClockDisplay();
+
+            if (!appState.started) return;
+            if (isWaitingForAnswer) return;
+
+            const currentTime = videoEl.currentTime;
+
+            for (let idx = 0; idx < questionsData.length; idx++) {
+                const q = questionsData[idx];
+                if (appState.completedQuests[idx]) continue;
+
+                // Dừng đúng tại điểm dừng khi video chạy tới
+                if (!triggeredStops[idx] && currentTime >= q.timestamp) {
+                    triggeredStops[idx] = true;
+                    isWaitingForAnswer = true;
+                    videoEl.pause();
+
+                    appState.revealedQuests[idx] = true;
+                    appState.activeQuestionIndex = idx;
+
+                    videoStatusBadge.textContent = `Dừng tại ${formatTime(q.timestamp)}`;
+                    videoStatusBadge.className = "px-3 py-1 bg-amber-100 text-amber-800 rounded-full text-xs font-bold tracking-wider uppercase";
+
+                    renderQuestTabs();
+                    renderActiveQuestion(true);
+                    saveState();
+                    return;
+                }
+
+                // Ngăn tua vượt qua mốc câu hỏi chưa hoàn thành
+                if (currentTime > q.timestamp + 0.5 && !triggeredStops[idx]) {
+                    triggeredStops[idx] = true;
+                    isWaitingForAnswer = true;
+                    videoEl.pause();
+                    videoEl.currentTime = q.timestamp;
+
+                    appState.revealedQuests[idx] = true;
+                    appState.activeQuestionIndex = idx;
+
+                    videoStatusBadge.textContent = `Dừng tại ${formatTime(q.timestamp)}`;
+                    videoStatusBadge.className = "px-3 py-1 bg-amber-100 text-amber-800 rounded-full text-xs font-bold tracking-wider uppercase";
+
+                    renderQuestTabs();
+                    renderActiveQuestion(true);
+                    saveState();
+                }
+                break;
+            }
+        });
+
+        // Tự động mở mốc tiếp theo nếu video kết thúc sớm
+        videoEl.addEventListener('ended', () => {
+            videoStatusBadge.textContent = "Đã hết băng hình";
+            videoStatusBadge.className = "px-3 py-1 bg-emerald-100 text-emerald-800 rounded-full text-xs font-bold tracking-wider uppercase";
+
+            for (let idx = 0; idx < questionsData.length; idx++) {
+                if (!appState.completedQuests[idx]) {
+                    triggeredStops[idx] = true;
+                    isWaitingForAnswer = true;
+                    appState.revealedQuests[idx] = true;
+                    appState.activeQuestionIndex = idx;
+                    saveState();
+                    renderQuestTabs();
+                    renderActiveQuestion(true);
+                    break;
+                }
+            }
+        });
+
+        function renderQuestTabs() {
+            questTabsEl.innerHTML = '';
+            questionsData.forEach((q, idx) => {
+                const isCompleted = !!appState.completedQuests[idx];
+                const isRevealed = !!appState.revealedQuests[idx] || isCompleted;
+                const isCurrent = appState.activeQuestionIndex === idx;
+
+                const tab = document.createElement('button');
+                tab.type = 'button';
+                tab.className = `py-2.5 px-2 rounded-xl text-xs font-black transition flex flex-col items-center justify-center gap-0.5 border cursor-pointer ${
+                    isCurrent
+                        ? 'bg-emerald-600 text-white border-emerald-700 shadow-md'
+                        : isCompleted
+                            ? 'bg-emerald-100 text-emerald-800 border-emerald-300 hover:bg-emerald-200/70'
+                            : isRevealed
+                                ? 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
+                                : 'bg-slate-100 text-slate-400 border-slate-200 opacity-65 cursor-not-allowed'
+                }`;
+
+                tab.innerHTML = `
+                    <span>${q.title} (${formatTime(q.timestamp)})</span>
+                    <span class="text-[10px]">${isCompleted ? '✓ Đã xong' : isRevealed ? '🔓 Đã mở' : '🔒 Chờ mốc'}</span>
+                `;
+
+                tab.addEventListener('click', () => {
+                    if (isRevealed) {
+                        if (appState.activeQuestionIndex === idx) return;
+                        appState.activeQuestionIndex = idx;
+                        isWaitingForAnswer = !isCompleted;
+                        if (!isCompleted) {
+                            videoEl.pause();
+                        }
+                        saveState();
+                        renderQuestTabs();
+                        renderActiveQuestion(true);
+                    } else {
+                        showCustomAlert("Chưa tới điểm dừng", `${q.title} chỉ hiện khi video chạy tới mốc ${formatTime(q.timestamp)}!`, "⏱️");
+                    }
+                });
+
+                questTabsEl.appendChild(tab);
+            });
+        }
+
+        function getNextStopLabel() {
+            for (let i = 0; i < questionsData.length; i++) {
+                if (!appState.completedQuests[i]) {
+                    return formatTime(questionsData[i].timestamp);
+                }
+            }
+            return "Hoàn thành";
+        }
+
+        function renderActiveQuestion(forceRender = false) {
+            const idx = appState.activeQuestionIndex;
+
+            if (!forceRender && lastRenderedIndex === idx) {
+                return;
+            }
+            lastRenderedIndex = idx;
+
+            if (idx === null || idx === undefined || !questionsData[idx]) {
+                const nextStop = getNextStopLabel();
+                document.getElementById('current-quest-badge').textContent = nextStop === "Hoàn thành" ? "Đã hoàn thành" : `Chờ mốc ${nextStop}`;
+                questionContainer.innerHTML = `
+                    <div class="flex-grow flex flex-col items-center justify-center text-center p-6 bg-emerald-50/60 rounded-2xl border-2 border-dashed border-emerald-200">
+                        <div class="text-4xl mb-3">🌻</div>
+                        <h3 class="font-black text-emerald-950 text-lg mb-2">Đang chờ tới điểm dừng</h3>
+                        <p class="text-slate-600 text-sm max-w-xs leading-relaxed">
+                            Hãy quan sát video khu vườn của bác Tân. Khi chạy tới điểm dừng <strong>${nextStop === "Hoàn thành" ? "tiếp theo" : nextStop}</strong>, câu hỏi tương ứng sẽ tự động mở khóa tại đây!
+                        </p>
+                    </div>
+                `;
+                return;
+            }
+
+            const q = questionsData[idx];
+            const isCompleted = !!appState.completedQuests[idx];
+            const savedAnswer = appState.answers[idx] || '';
+
+            document.getElementById('current-quest-badge').textContent = `${q.title} • ${formatTime(q.timestamp)}`;
+
+            questionContainer.innerHTML = `
+                <div class="space-y-4">
+                    <div class="bg-emerald-50/90 border border-emerald-200 p-4 rounded-2xl">
+                        <span class="text-xs font-bold text-emerald-700 uppercase tracking-wider block mb-1">Điểm dừng: ${formatTime(q.timestamp)}</span>
+                        <h3 class="font-black text-slate-800 text-base md:text-lg leading-snug">
+                            ${q.questionHTML}
+                        </h3>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label for="answer-input" class="block text-xs font-bold text-slate-600 uppercase tracking-wider">
+                            Câu trả lời của em:
+                        </label>
+                        <textarea 
+                            id="answer-input" 
+                            rows="4" 
+                            class="w-full p-4 rounded-2xl border-2 border-slate-200 focus:border-emerald-500 focus:ring focus:ring-emerald-200 outline-none transition text-sm font-medium ${isCompleted ? 'bg-slate-100 text-slate-600 cursor-not-allowed' : 'bg-white'}"
+                            ${isCompleted ? 'disabled' : ''}
+                        ></textarea>
+                    </div>
+
+                    <div id="feedback-box" class="hidden p-3.5 rounded-xl text-sm font-medium leading-relaxed"></div>
+                </div>
+
+                <div class="pt-4 mt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center gap-3">
+                    <button 
+                        id="btn-check-answer" 
+                        type="button"
+                        class="w-full sm:flex-1 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 active:scale-95 text-white font-black py-3 px-6 rounded-xl shadow transition flex items-center justify-center gap-2 text-sm cursor-pointer ${isCompleted ? 'opacity-50 cursor-not-allowed' : ''}"
+                        ${isCompleted ? 'disabled' : ''}
+                    >
+                        <span>🔍</span> KIỂM TRA
+                    </button>
+                    
+                    <button 
+                        id="btn-continue-video" 
+                        type="button"
+                        class="w-full sm:flex-1 bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700 active:scale-95 text-white font-black py-3 px-6 rounded-xl shadow transition flex items-center justify-center gap-2 text-sm cursor-pointer ${!isCompleted ? 'hidden' : ''}"
+                    >
+                        <span>▶</span> TIẾP TỤC VIDEO
+                    </button>
+                </div>
+            `;
+
+            const btnCheck = document.getElementById('btn-check-answer');
+            const btnContinue = document.getElementById('btn-continue-video');
+            const answerInput = document.getElementById('answer-input');
+            const feedbackBox = document.getElementById('feedback-box');
+
+            answerInput.value = savedAnswer;
+
+            if (isCompleted) {
+                feedbackBox.className = "p-3.5 rounded-xl text-sm font-medium bg-emerald-50 border border-emerald-200 text-emerald-900 leading-relaxed";
+                feedbackBox.innerHTML = q.successExplanationHTML;
+                feedbackBox.classList.remove('hidden');
+            } else {
+                setTimeout(() => {
+                    if (document.getElementById('answer-input') === answerInput) {
+                        answerInput.focus();
+                    }
+                }, 50);
+            }
+
+            answerInput.addEventListener('input', (e) => {
+                appState.answers[idx] = e.target.value;
+                saveState();
+            });
+
+            btnCheck.addEventListener('click', () => {
+                const userAns = answerInput.value.trim();
+                if (!userAns) {
+                    showCustomAlert("Chưa nhập câu trả lời", "Em hãy viết câu trả lời vào ô trống nhé!", "✍️");
+                    return;
+                }
+
+                const result = q.validate(userAns);
+                if (result.valid) {
+                    appState.completedQuests[idx] = true;
+                    saveState();
+
+                    feedbackBox.className = "p-3.5 rounded-xl text-sm font-medium bg-emerald-50 border border-emerald-200 text-emerald-900 leading-relaxed";
+                    feedbackBox.innerHTML = `${q.successExplanationHTML}<div class="mt-2 text-xs text-emerald-700 font-bold">👉 Bấm <b>Tiếp tục video</b> để sang mốc tiếp theo nhé!</div>`;
+                    feedbackBox.classList.remove('hidden');
+
+                    answerInput.disabled = true;
+                    answerInput.className = "w-full p-4 rounded-2xl border-2 border-slate-200 bg-slate-100 text-slate-600 cursor-not-allowed text-sm font-medium";
+                    btnCheck.disabled = true;
+                    btnCheck.classList.add('opacity-50', 'cursor-not-allowed');
+                    btnContinue.classList.remove('hidden');
+
+                    renderQuestTabs();
+                    updateProgressUI();
+                    checkAllCompleted();
+                } else {
+                    feedbackBox.className = "p-3.5 rounded-xl text-sm font-medium bg-rose-50 border border-rose-200 text-rose-800 leading-relaxed";
+                    feedbackBox.innerHTML = result.reasonHTML;
+                    feedbackBox.classList.remove('hidden');
+                }
+            });
+
+            btnContinue.addEventListener('click', () => {
+                isWaitingForAnswer = false;
+                const allDone = Object.keys(appState.completedQuests).length === questionsData.length;
+
+                if (!allDone) {
+                    appState.activeQuestionIndex = null;
+                    saveState();
+                    renderQuestTabs();
+                    renderActiveQuestion(true);
+                }
+
+                if (errorOverlay.classList.contains('hidden')) {
+                    if (!videoEl.ended) {
+                        videoEl.currentTime = Math.max(videoEl.currentTime, q.timestamp + 0.15);
+                        videoEl.play().catch(e => console.log(e));
+                        videoStatusBadge.textContent = "Đang phát video...";
+                        videoStatusBadge.className = "px-3 py-1 bg-emerald-100 text-emerald-800 rounded-full text-xs font-bold tracking-wider uppercase";
+                    } else if (!allDone) {
+                        for (let nextIdx = 0; nextIdx < questionsData.length; nextIdx++) {
+                            if (!appState.completedQuests[nextIdx]) {
+                                triggeredStops[nextIdx] = true;
+                                isWaitingForAnswer = true;
+                                appState.revealedQuests[nextIdx] = true;
+                                appState.activeQuestionIndex = nextIdx;
+                                saveState();
+                                renderQuestTabs();
+                                renderActiveQuestion(true);
+                                break;
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateProgressUI() {
+            const completedCount = Object.keys(appState.completedQuests).length;
+            progressText.textContent = `${completedCount} / 3 Nhiệm vụ`;
+        }
+
+        function checkAllCompleted() {
+            const completedCount = Object.keys(appState.completedQuests).length;
+            if (completedCount === questionsData.length) {
+                isWaitingForAnswer = false;
+                setTimeout(() => {
+                    completionModal.classList.remove('hidden');
+                    if (typeof confetti === 'function') {
+                        confetti({
+                            particleCount: 130,
+                            spread: 75,
+                            origin: { y: 0.6 }
+                        });
+                    }
+                }, 500);
+            }
+        }
+
+        function formatTime(seconds) {
+            if (!isFinite(seconds) || seconds < 0) return "00:00";
+            const m = Math.floor(seconds / 60);
+            const s = Math.floor(seconds % 60);
+            return `${m < 10 ? '0' + m : m}:${s < 10 ? '0' + s : s}`;
+        }
+
+        btnModalClose.addEventListener('click', () => {
+            completionModal.classList.add('hidden');
+        });
+
+        btnModalReplay.addEventListener('click', () => {
+            completionModal.classList.add('hidden');
+            isWaitingForAnswer = false;
+            videoEl.currentTime = 0;
+            videoEl.play().catch(e => console.log(e));
+            videoStatusBadge.textContent = "Đang phát lại...";
+            videoStatusBadge.className = "px-3 py-1 bg-emerald-100 text-emerald-800 rounded-full text-xs font-bold tracking-wider uppercase";
+        });
+    </script>
+</body>
+</html>
